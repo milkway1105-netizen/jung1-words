@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>동아 윤정미 중1 Lesson 1 단어앱 체험판</title>
+<meta property="og:title" content="동아 윤정미 중1 Lesson 1 단어앱 체험판">
+<meta property="og:description" content="여기를 눌러 단어 공부를 시작하세요. Lesson 1 단어 69개 체험판">
+<meta property="og:type" content="website">
+<meta name="description" content="여기를 눌러 단어 공부를 시작하세요. Lesson 1 단어 69개 체험판">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+         background: #f4f6fb; color: #1c2333; padding-bottom: 84px; }
+  header { background: #3b5bdb; color: #ffffff; padding: 20px 16px 18px; position: sticky; top: 0; z-index: 10; }
+  header .cover-row { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto; }
+  header .pencil { font-size: 30px; line-height: 1; flex: 0 0 auto; }
+  header h1 { font-size: 24px; font-weight: 900; line-height: 1.3; color: #ffffff; letter-spacing: -.02em; }
+  header p { font-size: 13.5px; font-weight: 700; color: #ffffff; opacity: .95; margin-top: 4px; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px; }
+  .hidden { display: none !important; }
+  input[type=text] { width: 100%; padding: 14px; font-size: 18px; border: 1.5px solid #ccd4e4;
+    border-radius: 12px; background: #fff; margin-bottom: 12px; }
+  h2.screen-title { font-size: 18px; margin: 4px 0 12px; }
+  .mode-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .btn { flex: 1; padding: 14px 10px; font-size: 16px; font-weight: 700; border: none;
+         border-radius: 14px; cursor: pointer; background: #3b5bdb; color: #fff; }
+  .btn.secondary { background: #fff; color: #3b5bdb; border: 1.5px solid #3b5bdb; }
+  .btn:active { opacity: .85; }
+  .btn:disabled { opacity: .45; }
+  .flash-wrap { perspective: 1000px; margin-bottom: 14px; }
+  .flash { position: relative; width: 100%; min-height: 300px; cursor: pointer;
+           transform-style: preserve-3d; transition: transform .45s; }
+  .flash.flipped { transform: rotateY(180deg); }
+  .flash .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+                 background: #fff; border-radius: 18px; box-shadow: 0 2px 10px rgba(20,30,60,.09);
+                 display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 padding: 24px; text-align: center; overflow-y: auto; }
+  .flash .back { transform: rotateY(180deg); justify-content: flex-start; padding-top: 28px; }
+  .flash .sec { font-size: 13px; font-weight: 700; color: #3b5bdb; }
+  .flash .word { font-size: 38px; font-weight: 800; word-break: break-word; margin-top: 8px; }
+  .flash .pos { font-size: 14px; color: #7a8499; font-weight: 700; margin-top: 4px; }
+  .flash .hint { font-size: 13px; color: #98a2b8; margin-top: 14px; }
+  .flash .meaning { font-size: 21px; font-weight: 700; line-height: 1.5; }
+  .flash .ex-en { font-size: 15.5px; margin-top: 16px; line-height: 1.55; color: #2c3550; }
+  .flash .ex-ko { font-size: 14px; margin-top: 6px; line-height: 1.55; color: #7a8499; }
+  .speak-btn { margin-top: 16px; background: #edf1fd; color: #3b5bdb; border: none; border-radius: 999px;
+               padding: 9px 18px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .nav-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .nav-row .btn { padding: 12px 8px; font-size: 15px; }
+  .progress { text-align: center; font-size: 14px; color: #7a8499; margin: 10px 0; font-weight: 600; }
+  .bar { height: 8px; background: #e2e7f2; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .bar > div { height: 100%; background: #3b5bdb; border-radius: 99px; transition: width .3s; }
+  .quiz-q { background: #fff; border-radius: 18px; padding: 28px 20px; text-align: center;
+            box-shadow: 0 2px 10px rgba(20,30,60,.09); margin-bottom: 14px; }
+  .quiz-q .q-label { font-size: 13px; color: #98a2b8; font-weight: 600; }
+  .quiz-q .q-text { font-size: 30px; font-weight: 800; margin-top: 8px; line-height: 1.4; word-break: break-word; }
+  .quiz-q .q-text.meaning-q { font-size: 21px; }
+  .quiz-q .q-text.sentence-q { font-size: 20px; font-weight: 700; }
+  .quiz-q .q-sub { font-size: 14px; color: #7a8499; margin-top: 8px; line-height: 1.5; }
+  .choice { display: block; width: 100%; text-align: left; background: #fff; border: 1.5px solid #dde3ef;
+            border-radius: 14px; padding: 15px 16px; font-size: 16.5px; margin-bottom: 10px; cursor: pointer;
+            line-height: 1.45; color: #1c2333; }
+  .choice:active { background: #edf1fd; }
+  .choice.correct { background: #e3f6e8; border-color: #2f9e44; color: #1e6b30; font-weight: 700; }
+  .choice.wrong { background: #fde8e8; border-color: #e03131; color: #a61e1e; font-weight: 700; }
+  .choice:disabled { cursor: default; opacity: 1; }
+  .feedback { text-align: center; font-size: 16px; font-weight: 700; min-height: 26px; margin: 6px 0 12px; }
+  .feedback.ok { color: #2f9e44; } .feedback.no { color: #e03131; }
+  .seg-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .seg { flex: 1; padding: 11px 4px; font-size: 14.5px; font-weight: 700; border-radius: 12px;
+         border: 1.5px solid #ccd4e4; background: #fff; color: #5a6478; cursor: pointer; }
+  .seg.on { background: #3b5bdb; border-color: #3b5bdb; color: #fff; }
+  .label { font-size: 14px; font-weight: 700; color: #5a6478; margin: 14px 0 8px; }
+  .note { font-size: 13.5px; color: #7a8499; line-height: 1.65; margin-top: 12px; }
+  .result-box { background: #fff; border-radius: 18px; padding: 28px 20px; text-align: center;
+                box-shadow: 0 2px 10px rgba(20,30,60,.09); margin-bottom: 14px; }
+  .result-box .score { font-size: 52px; font-weight: 800; color: #3b5bdb; }
+  .result-box .detail { font-size: 15.5px; color: #5a6478; margin-top: 6px; line-height: 1.6; }
+  .wrong-list { text-align: left; margin-top: 16px; }
+  .wrong-list h3 { font-size: 15px; margin-bottom: 8px; }
+  .wrong-item { background: #fff5f5; border: 1px solid #f3d2d2; border-radius: 12px;
+                padding: 11px 14px; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+  .wrong-item b { color: #a61e1e; }
+  .wrong-item .speak-btn { margin-top: 8px; padding: 6px 14px; font-size: 13px; }
+  .empty { text-align: center; color: #98a2b8; font-size: 15.5px; padding: 48px 16px; line-height: 1.7; }
+  nav.bottom { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; z-index: 10;
+               border-top: 1px solid #e6eaf3; display: flex; padding-bottom: env(safe-area-inset-bottom); }
+  nav.bottom button { flex: 1; background: none; border: none; padding: 10px 0 9px; font-size: 12px;
+                      font-weight: 700; color: #98a2b8; cursor: pointer; line-height: 1.25; }
+  nav.bottom button.on { color: #3b5bdb; }
+  nav.bottom .ico { display: block; font-size: 20px; margin-bottom: 2px; }
+  #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%;
+                     pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+<header>
+  <div class="cover-row">
+    <div class="pencil" aria-hidden="true">✏️</div>
+    <div>
+      <h1>동아 윤정미<br>중1 Lesson 1 words<br>체험판</h1>
+    </div>
+  </div>
+</header>
+<main>
+  <!-- 플래시카드 -->
+  <section id="screen-flash">
+    <h2 class="screen-title">플래시카드</h2>
+    <div class="seg-row" id="flash-filter">
+      <button class="seg on" data-v="전체" onclick="setFlashFilter(this)">전체 69</button>
+      <button class="seg" data-v="대화문" onclick="setFlashFilter(this)">대화문 18</button>
+      <button class="seg" data-v="본문" onclick="setFlashFilter(this)">본문 51</button>
+    </div>
+    <div class="progress" id="flash-progress"></div>
+    <div class="bar"><div id="flash-bar"></div></div>
+    <div class="flash-wrap">
+      <div class="flash" id="flash-card" onclick="flipCard()">
+        <div class="face front">
+          <div class="sec" id="flash-sec"></div>
+          <div class="word" id="flash-word"></div>
+          <div class="pos" id="flash-pos"></div>
+          <button class="speak-btn" onclick="event.stopPropagation(); speak(currentFlashWord())">🔊 발음 듣기</button>
+          <div class="hint">카드를 탭하면 뜻이 나와요</div>
+        </div>
+        <div class="face back">
+          <div class="meaning" id="flash-meaning"></div>
+          <div class="ex-en" id="flash-ex-en"></div>
+          <div class="ex-ko" id="flash-ex-ko"></div>
+          <button class="speak-btn" onclick="event.stopPropagation(); speak(currentFlashExample())">🔊 예문 듣기</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn secondary" onclick="moveFlash(-1)">← 이전</button>
+      <button class="btn secondary" onclick="shuffleFlash()">🔀 섞기</button>
+      <button class="btn" onclick="moveFlash(1)">다음 →</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn secondary" onclick="markFlash(true)">외웠어요</button>
+      <button class="btn secondary" onclick="markFlash(false)">헷갈려요 (오답노트)</button>
+    </div>
+  </section>
+
+  <!-- 뜻 맞히기 퀴즈 -->
+  <section id="screen-meaning" class="hidden">
+    <h2 class="screen-title">뜻 맞히기 퀴즈</h2>
+    <div id="meaning-setup">
+      <div class="label">퀴즈 방향</div>
+      <div class="seg-row" id="meaning-dir">
+        <button class="seg on" data-v="w2m" onclick="pickSeg(this)">단어 → 뜻</button>
+        <button class="seg" data-v="m2w" onclick="pickSeg(this)">뜻 → 단어</button>
+      </div>
+      <div class="label">문항 수</div>
+      <div class="seg-row" id="meaning-count">
+        <button class="seg" data-v="10" onclick="pickSeg(this)">10문항</button>
+        <button class="seg on" data-v="20" onclick="pickSeg(this)">20문항</button>
+        <button class="seg" data-v="30" onclick="pickSeg(this)">30문항</button>
+      </div>
+      <button class="btn" style="width:100%" onclick="startMeaningQuiz()">퀴즈 시작</button>
+      <p class="note">답을 고르면 바로 채점되고 자동으로 다음 문제로 넘어가요. 틀린 단어는 오답노트에 모여요.</p>
+    </div>
+    <div id="meaning-area" class="hidden"></div>
+  </section>
+
+  <!-- 철자 맞히기 퀴즈 -->
+  <section id="screen-spelling" class="hidden">
+    <h2 class="screen-title">철자 맞히기 퀴즈</h2>
+    <div id="spelling-setup">
+      <div class="label">문항 수 (객관식·주관식 섞어서 출제)</div>
+      <div class="seg-row" id="spelling-count">
+        <button class="seg" data-v="10" onclick="pickSeg(this)">10문항</button>
+        <button class="seg on" data-v="20" onclick="pickSeg(this)">20문항</button>
+        <button class="seg" data-v="30" onclick="pickSeg(this)">30문항</button>
+      </div>
+      <button class="btn" style="width:100%" onclick="startSpellingQuiz()">퀴즈 시작</button>
+      <p class="note">뜻을 보고 바른 철자를 고르거나(객관식), 직접 입력해요(주관식). 답하면 자동으로 다음 문제로 넘어가요.</p>
+    </div>
+    <div id="spelling-area" class="hidden"></div>
+  </section>
+
+  <!-- 테스트 -->
+  <section id="screen-test" class="hidden">
+    <h2 class="screen-title">테스트</h2>
+    <div id="test-setup">
+      <div class="label">문항 수 (뜻·철자·문장 빈칸 골고루)</div>
+      <div class="seg-row" id="test-count">
+        <button class="seg" data-v="15" onclick="pickSeg(this)">15문항</button>
+        <button class="seg on" data-v="21" onclick="pickSeg(this)">21문항</button>
+        <button class="seg" data-v="30" onclick="pickSeg(this)">30문항</button>
+      </div>
+      <button class="btn" style="width:100%" onclick="startTest()">테스트 시작</button>
+      <p class="note">뜻 맞히기·철자 맞히기·문장 빈칸 채우기가 섞여서 나와요. 결과는 이 화면에만 표시되고, 틀린 단어는 오답노트에 모여요.</p>
+    </div>
+    <div id="test-area" class="hidden"></div>
+  </section>
+
+  <!-- 오답노트 -->
+  <section id="screen-wrong" class="hidden">
+    <h2 class="screen-title">오답노트 <span id="wrong-count" style="color:#e03131"></span></h2>
+    <div id="wrong-body"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button id="tab-flash" class="on" onclick="showScreen('flash')"><span class="ico">🃏</span>플래시카드</button>
+  <button id="tab-meaning" onclick="showScreen('meaning')"><span class="ico">💡</span>뜻 맞히기</button>
+  <button id="tab-spelling" onclick="showScreen('spelling')"><span class="ico">🔤</span>철자 맞히기</button>
+  <button id="tab-test" onclick="showScreen('test')"><span class="ico">✏️</span>테스트</button>
+  <button id="tab-wrong" onclick="showScreen('wrong')"><span class="ico">📕</span>오답노트</button>
+</nav>
+
+<script>
+var WORDS = [{"sec": "대화문", "w": "subject", "pos": "n.", "mean": "과목", "ex": "English is my best subject at school.", "ko": "영어는 학교에서 내가 가장 잘하는 과목이다.", "blank": "subject"}, {"sec": "대화문", "w": "science", "pos": "n.", "mean": "과학", "ex": "We learn about plants in science class.", "ko": "우리는 과학 수업에서 식물에 대해 배운다.", "blank": "science"}, {"sec": "대화문", "w": "read", "pos": "v.", "mean": "읽다", "ex": "I read a storybook before bed.", "ko": "나는 잠자기 전에 이야기책을 읽는다.", "blank": "read"}, {"sec": "대화문", "w": "favorite", "pos": "n./a.", "mean": "가장 좋아하는 것; 가장 좋아하는", "ex": "Blue is my favorite color.", "ko": "파란색은 내가 가장 좋아하는 색이다.", "blank": "favorite"}, {"sec": "대화문", "w": "delicious", "pos": "a.", "mean": "맛있는", "ex": "Mom made delicious kimchi fried rice.", "ko": "엄마가 맛있는 김치볶음밥을 만들었다.", "blank": "delicious"}, {"sec": "대화문", "w": "bake", "pos": "v.", "mean": "(음식을) 굽다", "ex": "We bake bread on Sunday morning.", "ko": "우리는 일요일 아침에 빵을 굽는다.", "blank": "bake"}, {"sec": "대화문", "w": "want", "pos": "v.", "mean": "원하다", "ex": "I want a new pencil case.", "ko": "나는 새 필통을 원한다.", "blank": "want"}, {"sec": "대화문", "w": "smell", "pos": "v.", "mean": "~한 냄새가 나다", "ex": "These roses smell sweet.", "ko": "이 장미들은 달콤한 냄새가 난다.", "blank": "smell"}, {"sec": "대화문", "w": "tulip", "pos": "n.", "mean": "튤립", "ex": "A red tulip is in the garden.", "ko": "빨간 튤립이 정원에 있다.", "blank": "tulip"}, {"sec": "대화문", "w": "beautiful", "pos": "a.", "mean": "아름다운", "ex": "Look at the beautiful rainbow!", "ko": "아름다운 무지개를 봐!", "blank": "beautiful"}, {"sec": "대화문", "w": "pretty", "pos": "adv.", "mean": "꽤, 상당히", "ex": "This bag is pretty light.", "ko": "이 가방은 꽤 가볍다.", "blank": "pretty"}, {"sec": "대화문", "w": "soccer", "pos": "n.", "mean": "축구", "ex": "My brother plays soccer after school.", "ko": "내 동생은 방과 후에 축구를 한다.", "blank": "soccer"}, {"sec": "대화문", "w": "sport", "pos": "n.", "mean": "스포츠, 운동", "ex": "Swimming is a fun sport.", "ko": "수영은 재미있는 스포츠이다.", "blank": "sport"}, {"sec": "대화문", "w": "then", "pos": "adv.", "mean": "그러면; 그때", "ex": "Finish lunch, then we can play outside.", "ko": "점심을 끝내, 그러면 밖에서 놀 수 있어.", "blank": "then"}, {"sec": "대화문", "w": "sometime", "pos": "adv.", "mean": "언젠가", "ex": "Please visit our house sometime.", "ko": "언젠가 우리 집에 놀러 와.", "blank": "sometime"}, {"sec": "대화문", "w": "in front of ~", "pos": "", "mean": "~ 앞에", "ex": "Our school bus stops in front of the gate.", "ko": "우리 학교 버스는 정문 앞에 선다.", "blank": "in front of"}, {"sec": "대화문", "w": "gym", "pos": "n.", "mean": "체육관", "ex": "The students run in the gym.", "ko": "학생들이 체육관에서 달린다.", "blank": "gym"}, {"sec": "대화문", "w": "perfect", "pos": "a.", "mean": "완벽한", "ex": "Today is a perfect day for a walk.", "ko": "오늘은 산책하기에 완벽한 날이다.", "blank": "perfect"}, {"sec": "본문", "w": "special", "pos": "a.", "mean": "특별한", "ex": "Grandma gave me a special card.", "ko": "할머니가 내게 특별한 카드를 주셨다.", "blank": "special"}, {"sec": "본문", "w": "heart", "pos": "n.", "mean": "마음", "ex": "She has a warm heart.", "ko": "그녀는 따뜻한 마음을 가지고 있다.", "blank": "heart"}, {"sec": "본문", "w": "love", "pos": "v.", "mean": "정말 좋아하다; 사랑하다", "ex": "I love my little sister.", "ko": "나는 내 여동생을 사랑한다.", "blank": "love"}, {"sec": "본문", "w": "rock music", "pos": "n.", "mean": "록 음악", "ex": "My dad listens to rock music in the car.", "ko": "아빠는 차에서 록 음악을 듣는다.", "blank": "rock music"}, {"sec": "본문", "w": "member", "pos": "n.", "mean": "구성원, 회원", "ex": "Are you a member of the art club?", "ko": "너는 미술 동아리의 회원이니?", "blank": "member"}, {"sec": "본문", "w": "band", "pos": "n.", "mean": "밴드, 악단", "ex": "Our school band plays at the festival.", "ko": "우리 학교 밴드는 축제에서 연주한다.", "blank": "band"}, {"sec": "본문", "w": "play", "pos": "v.", "mean": "(악기를) 연주하다; 놀다; (운동을) 하다", "ex": "Can you play the piano?", "ko": "너는 피아노를 연주할 수 있니?", "blank": "play"}, {"sec": "본문", "w": "guitar", "pos": "n.", "mean": "기타", "ex": "He practices the guitar every day.", "ko": "그는 매일 기타를 연습한다.", "blank": "guitar"}, {"sec": "본문", "w": "drum", "pos": "n.", "mean": "드럼, 북", "ex": "The drum sounds loud and strong.", "ko": "드럼 소리가 크고 힘차다.", "blank": "drum"}, {"sec": "본문", "w": "player", "pos": "n.", "mean": "연주자", "ex": "She is a great violin player.", "ko": "그녀는 훌륭한 바이올린 연주자이다.", "blank": "player"}, {"sec": "본문", "w": "so", "pos": "adv.", "mean": "정말로, 대단히", "ex": "I am so happy today.", "ko": "나는 오늘 정말로 행복하다.", "blank": "so"}, {"sec": "본문", "w": "fun", "pos": "n.", "mean": "즐거움, 재미", "ex": "The game was full of fun.", "ko": "그 게임은 재미로 가득했다.", "blank": "fun"}, {"sec": "본문", "w": "together", "pos": "adv.", "mean": "함께", "ex": "Let's study together at the library.", "ko": "도서관에서 함께 공부하자.", "blank": "together"}, {"sec": "본문", "w": "with", "pos": "prep.", "mean": "~와 함께", "ex": "I walk to school with my friend.", "ko": "나는 친구와 함께 학교에 걸어간다.", "blank": "with"}, {"sec": "본문", "w": "laugh", "pos": "v.", "mean": "(소리 내어) 웃다", "ex": "The funny story makes us laugh.", "ko": "그 웃긴 이야기는 우리를 웃게 만든다.", "blank": "laugh"}, {"sec": "본문", "w": "all the time", "pos": "", "mean": "항상, 내내", "ex": "My cat sleeps all the time.", "ko": "내 고양이는 항상 잠을 잔다.", "blank": "all the time"}, {"sec": "본문", "w": "happy", "pos": "a.", "mean": "행복한", "ex": "We are happy to see you.", "ko": "우리는 너를 만나서 행복하다.", "blank": "happy"}, {"sec": "본문", "w": "neighbor", "pos": "n.", "mean": "이웃", "ex": "Our neighbor grows tomatoes.", "ko": "우리 이웃은 토마토를 기른다.", "blank": "neighbor"}, {"sec": "본문", "w": "dear", "pos": "a.", "mean": "소중한, 사랑하는", "ex": "This photo is dear to me.", "ko": "이 사진은 내게 소중하다.", "blank": "dear"}, {"sec": "본문", "w": "great", "pos": "a.", "mean": "탁월한, 훌륭한", "ex": "You did a great job!", "ko": "너는 훌륭한 일을 했어!", "blank": "great"}, {"sec": "본문", "w": "listener", "pos": "n.", "mean": "청자, 듣는 사람", "ex": "A good listener looks at the speaker.", "ko": "좋은 청자는 말하는 사람을 본다.", "blank": "listener"}, {"sec": "본문", "w": "often", "pos": "adv.", "mean": "종종", "ex": "We often eat noodles for lunch.", "ko": "우리는 종종 점심으로 국수를 먹는다.", "blank": "often"}, {"sec": "본문", "w": "talk", "pos": "v.", "mean": "이야기하다, 말하다", "ex": "Let's talk about our weekend.", "ko": "우리 주말에 대해 이야기하자.", "blank": "talk"}, {"sec": "본문", "w": "much", "pos": "adv.", "mean": "많이, 매우", "ex": "Thank you very much.", "ko": "정말 많이 감사합니다.", "blank": "much"}, {"sec": "본문", "w": "just", "pos": "adv.", "mean": "단지, 오직", "ex": "I have just one question.", "ko": "나는 단지 질문이 하나 있어.", "blank": "just"}, {"sec": "본문", "w": "nod", "pos": "v.", "mean": "(고개를) 끄덕이다", "ex": "Please nod if you understand.", "ko": "이해하면 고개를 끄덕여 줘.", "blank": "nod"}, {"sec": "본문", "w": "smile", "pos": "v.", "mean": "웃다, 미소 짓다", "ex": "Babies smile at their moms.", "ko": "아기들은 엄마를 보고 미소 짓는다.", "blank": "smile"}, {"sec": "본문", "w": "smile at ~", "pos": "", "mean": "~을 보고 미소 짓다", "ex": "Please smile at the camera.", "ko": "카메라를 보고 미소 지어 줘.", "blank": "smile at"}, {"sec": "본문", "w": "sometimes", "pos": "adv.", "mean": "때때로, 가끔", "ex": "Sometimes we ride bikes to the park.", "ko": "때때로 우리는 자전거를 타고 공원에 간다.", "blank": "sometimes"}, {"sec": "본문", "w": "sad", "pos": "a.", "mean": "슬픈", "ex": "He feels sad on rainy days.", "ko": "그는 비 오는 날 슬프게 느낀다.", "blank": "sad"}, {"sec": "본문", "w": "yummy", "pos": "a.", "mean": "맛있는", "ex": "This yummy cake is for you.", "ko": "이 맛있는 케이크는 너를 위한 거야.", "blank": "yummy"}, {"sec": "본문", "w": "feel", "pos": "v.", "mean": "느끼다", "ex": "I feel tired after soccer practice.", "ko": "나는 축구 연습 후에 피곤하게 느낀다.", "blank": "feel"}, {"sec": "본문", "w": "all right", "pos": "a.", "mean": "괜찮은", "ex": "Are you all right?", "ko": "너 괜찮니?", "blank": "all right"}, {"sec": "본문", "w": "like", "pos": "v./prep.", "mean": "좋아하다; ~처럼", "ex": "I like apples and bananas.", "ko": "나는 사과와 바나나를 좋아한다.", "blank": "like"}, {"sec": "본문", "w": "magic", "pos": "n.", "mean": "마법, 마술", "ex": "The magician shows a magic trick.", "ko": "마술사가 마술 묘기를 보여 준다.", "blank": "magic"}, {"sec": "본문", "w": "feel at home", "pos": "", "mean": "마음이 편안하다", "ex": "I feel at home in my classroom.", "ko": "나는 교실에서 마음이 편안하다.", "blank": "feel at home"}, {"sec": "본문", "w": "guide", "pos": "n.", "mean": "안내자", "ex": "Our guide tells us about the palace.", "ko": "우리 안내자는 궁궐에 대해 말해 준다.", "blank": "guide"}, {"sec": "본문", "w": "guide dog", "pos": "n.", "mean": "안내견", "ex": "The guide dog helps the man cross the street.", "ko": "안내견은 그 남자가 길을 건너도록 돕는다.", "blank": "guide dog"}, {"sec": "본문", "w": "by one's side", "pos": "", "mean": "~의 옆에", "ex": "My dog always stays by my side.", "ko": "내 개는 항상 내 옆에 있다.", "blank": "by my side"}, {"sec": "본문", "w": "24/7", "pos": "", "mean": "언제나, 1년 내내", "ex": "This convenience store is open 24/7.", "ko": "이 편의점은 언제나 열려 있다.", "blank": "24/7"}, {"sec": "본문", "w": "even", "pos": "adv.", "mean": "심지어", "ex": "Even a baby can smile.", "ko": "심지어 아기도 미소 지을 수 있다.", "blank": "Even"}, {"sec": "본문", "w": "mostly", "pos": "adv.", "mean": "주로, 대개", "ex": "Our class is mostly girls.", "ko": "우리 반은 주로 여학생들이다.", "blank": "mostly"}, {"sec": "본문", "w": "sleep", "pos": "v.", "mean": "잠을 자다", "ex": "I sleep eight hours every night.", "ko": "나는 매일 밤 여덟 시간 잠을 잔다.", "blank": "sleep"}, {"sec": "본문", "w": "class", "pos": "n.", "mean": "수업", "ex": "English class starts at nine.", "ko": "영어 수업은 9시에 시작한다.", "blank": "class"}, {"sec": "본문", "w": "in class", "pos": "", "mean": "수업 중에", "ex": "Please listen carefully in class.", "ko": "수업 중에 잘 들어 줘.", "blank": "in class"}, {"sec": "본문", "w": "mind", "pos": "v.", "mean": "신경 쓰다, 상관하다", "ex": "Do you mind the noise?", "ko": "너는 그 소음을 신경 쓰니?", "blank": "mind"}, {"sec": "본문", "w": "weekend", "pos": "n.", "mean": "주말", "ex": "Have a nice weekend!", "ko": "좋은 주말 보내!", "blank": "weekend"}, {"sec": "본문", "w": "on weekends", "pos": "", "mean": "주말마다", "ex": "We visit Grandma on weekends.", "ko": "우리는 주말마다 할머니를 찾아뵙는다.", "blank": "on weekends"}, {"sec": "본문", "w": "park", "pos": "n.", "mean": "공원", "ex": "Children fly kites in the park.", "ko": "아이들이 공원에서 연을 날린다.", "blank": "park"}, {"sec": "본문", "w": "free", "pos": "a.", "mean": "자유로운", "ex": "After the test, I feel free and light.", "ko": "시험이 끝나면 나는 자유롭고 가볍게 느낀다.", "blank": "free"}, {"sec": "본문", "w": "strong", "pos": "a.", "mean": "강한, 튼튼한", "ex": "A strong wind blew last night.", "ko": "어젯밤 강한 바람이 불었다.", "blank": "strong"}];
+var WRONG_KEY = "donga-jung1-lesson1-wrong";
+
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function norm(s){ return String(s||"").trim().toLowerCase().replace(/\s+/g," "); }
+function isSpellingWord(w){ return /^[A-Za-z][A-Za-z'-]*$/.test(w.w) && w.w.length>=2; }
+
+/* ---------- 발음 (어휘끝 방식: iOS는 기기 음성, 그 외 TTS 오디오+폴백) ---------- */
+var _voices = [];
+function _loadVoices(){ try{ _voices = speechSynthesis.getVoices() || []; }catch(e){} }
+if("speechSynthesis" in window){ _loadVoices(); speechSynthesis.onvoiceschanged = _loadVoices; }
+function _speakFallback(word){
+  try{
+    if(!("speechSynthesis" in window)) return;
+    speechSynthesis.resume();
+    var u = new SpeechSynthesisUtterance(word);
+    u.lang = "en-US"; u.rate = 0.9;
+    var v = _voices.filter(function(x){ return /^en[-_]/i.test(x.lang); })[0];
+    if(v) u.voice = v;
+    window._utt = u;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+var _sharedAudio = null;
+function speak(word){
+  var clean = String(word||"").replace(/~/g,"").trim();
+  if(!clean) return;
+  var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(isIOS){ _speakFallback(clean); return; }
+  try{
+    if(!_sharedAudio) _sharedAudio = new Audio();
+    var a = _sharedAudio;
+    a.src = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=" + encodeURIComponent(clean);
+    var p = a.play();
+    if(p && p.catch) p.catch(function(){ _speakFallback(clean); });
+    a.onerror = function(){ _speakFallback(clean); };
+  }catch(e){ _speakFallback(clean); }
+}
+
+/* ---------- 오답노트 ---------- */
+function loadWrong(){ try{ return JSON.parse(localStorage.getItem(WRONG_KEY)||"[]"); }catch(e){ return []; } }
+function saveWrong(list){ try{ localStorage.setItem(WRONG_KEY, JSON.stringify(list)); }catch(e){} }
+function addWrong(w){
+  var list = loadWrong();
+  if(!list.some(function(x){ return x.w===w.w; })){ list.push(w); saveWrong(list); }
+}
+function removeWrong(word){ saveWrong(loadWrong().filter(function(x){ return x.w!==word; })); }
+
+/* ---------- 화면 전환 ---------- */
+var SCREENS = ["flash","meaning","spelling","test","wrong"];
+function showScreen(name){
+  SCREENS.forEach(function(s){
+    document.getElementById("screen-"+s).classList.toggle("hidden", s!==name);
+    document.getElementById("tab-"+s).classList.toggle("on", s===name);
+  });
+  if(name==="wrong") renderWrong();
+  window.scrollTo(0,0);
+}
+function pickSeg(btn){
+  Array.prototype.forEach.call(btn.parentElement.children, function(b){ b.classList.remove("on"); });
+  btn.classList.add("on");
+}
+function segValue(id){
+  var on = document.querySelector("#"+id+" .seg.on");
+  return on ? on.getAttribute("data-v") : null;
+}
+
+/* ---------- 플래시카드 ---------- */
+var flashList = WORDS.slice(), flashIdx = 0;
+function setFlashFilter(btn){
+  pickSeg(btn);
+  var v = btn.getAttribute("data-v");
+  flashList = v==="전체" ? WORDS.slice() : WORDS.filter(function(w){ return w.sec===v; });
+  flashIdx = 0; renderFlash();
+}
+function currentFlash(){ return flashList[flashIdx]; }
+function currentFlashWord(){ return currentFlash() ? currentFlash().w : ""; }
+function currentFlashExample(){ return currentFlash() ? currentFlash().ex : ""; }
+function renderFlash(){
+  var w = currentFlash(); if(!w) return;
+  document.getElementById("flash-card").classList.remove("flipped");
+  document.getElementById("flash-sec").textContent = w.sec;
+  document.getElementById("flash-word").textContent = w.w;
+  document.getElementById("flash-pos").textContent = w.pos || "";
+  document.getElementById("flash-meaning").textContent = w.mean;
+  document.getElementById("flash-ex-en").textContent = w.ex;
+  document.getElementById("flash-ex-ko").textContent = w.ko;
+  document.getElementById("flash-progress").textContent = (flashIdx+1)+" / "+flashList.length;
+  document.getElementById("flash-bar").style.width = ((flashIdx+1)/flashList.length*100)+"%";
+}
+function flipCard(){ document.getElementById("flash-card").classList.toggle("flipped"); }
+function moveFlash(d){ flashIdx = (flashIdx + d + flashList.length) % flashList.length; renderFlash(); }
+function shuffleFlash(){ flashList = shuffle(flashList); flashIdx = 0; renderFlash(); }
+function markFlash(known){
+  var w = currentFlash(); if(!w) return;
+  if(known) removeWrong(w.w); else addWrong(w);
+  moveFlash(1);
+}
+
+/* ---------- 문항 만들기 ---------- */
+function meaningChoices(target, dir){
+  // 같은 뜻(delicious/yummy)이 서로 보기가 되지 않게 제외
+  var pool = WORDS.filter(function(x){ return x.w!==target.w && x.mean!==target.mean; });
+  return shuffle([target].concat(shuffle(pool).slice(0,3)));
+}
+function makeMeaningQuestions(count, dir){
+  return shuffle(WORDS).slice(0,count).map(function(w){
+    return { type:"meaning", dir:dir, word:w, choices:meaningChoices(w,dir) };
+  });
+}
+function misspellings(word){
+  var out = [], seen = {};
+  function push(s){ s=s.toLowerCase(); if(s && s!==word.toLowerCase() && !seen[s]){ seen[s]=1; out.push(s); } }
+  var w = word.toLowerCase();
+  for(var i=0;i<w.length-1;i++){ // 이웃 글자 바꾸기
+    if(w[i]!==w[i+1]) push(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2));
+  }
+  for(var j=1;j<w.length;j++){ // 글자 하나 빼기
+    if(/[aeiou]/.test(w[j])) push(w.slice(0,j)+w.slice(j+1));
+  }
+  for(var k=1;k<w.length;k++){ // 글자 하나 겹치기
+    if(/[bcdfgklmnprst]/.test(w[k])) push(w.slice(0,k)+w[k]+w.slice(k));
+  }
+  // 모음 바꾸기
+  var vowels = {a:"e",e:"a",i:"e",o:"u",u:"o"};
+  for(var m=1;m<w.length;m++){ if(vowels[w[m]]) push(w.slice(0,m)+vowels[w[m]]+w.slice(m+1)); }
+  if(w.length>3) push(w.slice(0,-1)); // 끝 글자 빼기
+  return shuffle(out);
+}
+function makeSpellingQuestions(count){
+  var pool = shuffle(WORDS.filter(isSpellingWord)).slice(0,count);
+  return pool.map(function(w,i){
+    if(i%2===0){ // 객관식
+      var wrongs = misspellings(w.w).slice(0,3);
+      return { type:"spelling-choice", word:w,
+               choices: shuffle([w.w.toLowerCase()].concat(wrongs)) };
+    }
+    return { type:"spelling-input", word:w };
+  });
+}
+function blankSentence(w){
+  var i = w.ex.toLowerCase().indexOf(w.blank.toLowerCase());
+  if(i<0) return w.ex;
+  return w.ex.slice(0,i) + "_____" + w.ex.slice(i+w.blank.length);
+}
+function makeBlankQuestions(words){
+  return words.map(function(w){
+    var pool = WORDS.filter(function(x){ return x.w!==w.w; });
+    return { type:"blank", word:w, choices: shuffle([w].concat(shuffle(pool).slice(0,3))) };
+  });
+}
+function makeTestQuestions(total){
+  var each = Math.floor(total/3);
+  var used = {}, qs = [];
+  function take(pool, n){
+    var picked = [];
+    shuffle(pool).forEach(function(w){
+      if(picked.length<n && !used[w.w]){ used[w.w]=1; picked.push(w); }
+    });
+    return picked;
+  }
+  take(WORDS, each).forEach(function(w){
+    qs.push({ type:"meaning", dir:"w2m", word:w, choices:meaningChoices(w,"w2m") });
+  });
+  take(WORDS.filter(isSpellingWord), each).forEach(function(w){
+    qs.push({ type:"spelling-input", word:w });
+  });
+  qs = qs.concat(makeBlankQuestions(take(WORDS, each)));
+  return shuffle(qs);
+}
+
+/* ---------- 퀴즈 실행 (답하면 자동 다음) ---------- */
+var TYPE_LABEL = { "meaning":"뜻 맞히기", "spelling-choice":"철자 맞히기 (객관식)",
+                   "spelling-input":"철자 맞히기 (주관식)", "blank":"문장 빈칸" };
+function runQuestions(area, questions, onDone){
+  var idx = 0, correct = 0, wrongs = [], answered = false;
+  function render(){
+    if(idx >= questions.length){ onDone(correct, wrongs); return; }
+    answered = false;
+    var q = questions[idx], w = q.word;
+    var label = TYPE_LABEL[q.type] || "";
+    var qHtml = "";
+    if(q.type==="meaning"){
+      var isW2M = q.dir==="w2m";
+      qHtml = '<div class="q-label">'+label+" · "+(isW2M?"다음 단어의 뜻은?":"다음 뜻에 맞는 단어는?")+'</div>'
+        + '<div class="q-text'+(isW2M?"":" meaning-q")+'">'+esc(isW2M?w.w:w.mean)+'</div>'
+        + (isW2M ? '<button class="speak-btn" data-speak="word">🔊 발음 듣기</button>' : '');
+    } else if(q.type==="spelling-choice"){
+      qHtml = '<div class="q-label">'+label+' · 바른 철자를 고르세요</div>'
+        + '<div class="q-text meaning-q">'+esc(w.mean)+'</div>'
+        + (w.pos ? '<div class="q-sub">'+esc(w.pos)+'</div>' : '');
+    } else if(q.type==="spelling-input"){
+      qHtml = '<div class="q-label">'+label+' · 뜻에 맞는 영어 단어를 입력하세요</div>'
+        + '<div class="q-text meaning-q">'+esc(w.mean)+'</div>'
+        + '<div class="q-sub">'+esc(w.pos||"")+(w.pos?" · ":"")+"첫 글자 "+esc(w.w.charAt(0).toLowerCase())+" · "+w.w.length+"글자</div>";
+    } else if(q.type==="blank"){
+      qHtml = '<div class="q-label">'+label+' · 빈칸에 알맞은 단어는?</div>'
+        + '<div class="q-text sentence-q">'+esc(blankSentence(w))+'</div>'
+        + '<div class="q-sub">'+esc(w.ko)+'</div>';
+    }
+    var html = '<div class="progress">'+(idx+1)+' / '+questions.length+'</div>'
+      + '<div class="bar"><div style="width:'+(idx/questions.length*100)+'%"></div></div>'
+      + '<div class="quiz-q">'+qHtml+'</div>';
+    if(q.type==="spelling-input"){
+      html += '<input type="text" id="spell-input" placeholder="영어 단어를 입력하세요" autocomplete="off" autocapitalize="none">'
+        + '<button class="btn" id="spell-check" style="width:100%">확인</button>';
+    } else {
+      html += '<div id="choices">';
+      q.choices.forEach(function(c,i){
+        var text = q.type==="spelling-choice" ? c : (q.type==="blank" ? c.w : (q.dir==="w2m" ? c.mean : c.w));
+        html += '<button class="choice" data-i="'+i+'">'+esc(text)+'</button>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="feedback" id="quiz-feedback"></div>';
+    area.innerHTML = html;
+    var speakBtn = area.querySelector("[data-speak]");
+    if(speakBtn) speakBtn.addEventListener("click", function(){ speak(w.w); });
+    Array.prototype.forEach.call(area.querySelectorAll(".choice"), function(btn){
+      btn.addEventListener("click", function(){ answerChoice(parseInt(btn.getAttribute("data-i"),10)); });
+    });
+    var input = document.getElementById("spell-input");
+    if(input){
+      document.getElementById("spell-check").addEventListener("click", answerInput);
+      input.addEventListener("keydown", function(e){ if(e.key==="Enter") answerInput(); });
+      input.focus();
+    }
+  }
+  function finish(ok, userAnswer){
+    var q = questions[idx], w = q.word;
+    if(ok){ correct++; removeWrong(w.w); }
+    else { wrongs.push({ word:w, type:q.type, userAnswer:userAnswer||"" }); addWrong(w); }
+    var fb = document.getElementById("quiz-feedback");
+    if(fb){
+      fb.textContent = ok ? "맞았어요! 🎉" : "아쉬워요. 정답은 "+w.w+" ("+w.mean+")예요.";
+      fb.className = "feedback " + (ok ? "ok" : "no");
+    }
+    setTimeout(function(){ idx++; render(); }, ok ? 900 : 1900);
+  }
+  function answerChoice(i){
+    if(answered) return; answered = true;
+    var q = questions[idx], w = q.word;
+    var chosen = q.choices[i];
+    var ok = q.type==="spelling-choice" ? norm(chosen)===norm(w.w) : chosen.w===w.w;
+    Array.prototype.forEach.call(area.querySelectorAll(".choice"), function(b,bi){
+      b.disabled = true;
+      var c = q.choices[bi];
+      var isCorrect = q.type==="spelling-choice" ? norm(c)===norm(w.w) : c.w===w.w;
+      if(isCorrect) b.classList.add("correct");
+      else if(bi===i) b.classList.add("wrong");
+    });
+    finish(ok, q.type==="spelling-choice" ? chosen : chosen.w);
+  }
+  function answerInput(){
+    if(answered) return;
+    var input = document.getElementById("spell-input");
+    var val = input ? input.value : "";
+    if(!val.trim()){ if(input) input.focus(); return; }
+    answered = true;
+    if(input) input.disabled = true;
+    var btn = document.getElementById("spell-check");
+    if(btn) btn.disabled = true;
+    finish(norm(val)===norm(questions[idx].word.w), val.trim());
+  }
+  render();
+}
+/* ---------- 팡파레 (전부 맞혔을 때 컨페티 + 소리) ---------- */
+function playFanfare(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    var ctx = playFanfare._ctx || (playFanfare._ctx = new AC());
+    if(ctx.state === "suspended") ctx.resume();
+    // 도-미-솔-도 팡파레
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function(freq, i){
+      var t = ctx.currentTime + i * 0.16;
+      var osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "triangle"; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + (i === notes.length - 1 ? 0.9 : 0.28));
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + 1);
+    });
+  }catch(e){}
+}
+function launchConfetti(){
+  playFanfare();
+  var old = document.getElementById("confetti-canvas");
+  if(old) old.remove();
+  var canvas = document.createElement("canvas");
+  canvas.id = "confetti-canvas";
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext("2d");
+  var W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+  var colors = ["#3b5bdb","#f15bb5","#ffd43b","#2f9e44","#ff8787","#9775fa","#4dabf7"];
+  var pieces = [];
+  for(var i=0;i<180;i++){
+    pieces.push({
+      x: Math.random()*W, y: -20 - Math.random()*H*0.5,
+      w: 6+Math.random()*7, h: 8+Math.random()*10,
+      vy: 2.2+Math.random()*3.2, vx: -1.6+Math.random()*3.2,
+      rot: Math.random()*Math.PI, vr: -0.12+Math.random()*0.24,
+      color: colors[i % colors.length]
+    });
+  }
+  var start = null;
+  function frame(ts){
+    if(!start) start = ts;
+    var elapsed = ts - start;
+    ctx.clearRect(0,0,W,H);
+    var alive = false;
+    pieces.forEach(function(p){
+      p.x += p.vx + Math.sin((elapsed/300) + p.rot) * 0.8;
+      p.y += p.vy; p.rot += p.vr;
+      if(p.y < H + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      ctx.restore();
+    });
+    if(alive && elapsed < 5000) requestAnimationFrame(frame);
+    else canvas.remove();
+  }
+  requestAnimationFrame(frame);
+}
+function resultHtml(correct, total, wrongs){
+  if(total > 0 && wrongs.length === 0) setTimeout(launchConfetti, 60);
+  var score = total ? Math.round(correct/total*100) : 0;
+  var html = '<div class="result-box"><div class="score">'+score+'점</div>'
+    + '<div class="detail">'+total+'문항 중 '+correct+'문항을 맞혔어요.</div>';
+  if(wrongs.length){
+    html += '<div class="wrong-list"><h3>틀린 단어 '+wrongs.length+'개 (오답노트에 모였어요)</h3>';
+    wrongs.forEach(function(x){
+      html += '<div class="wrong-item"><b>'+esc(x.word.w)+'</b> '+esc(x.word.mean)
+        + '<br><span style="color:#7a8499;font-size:13px">'+esc(TYPE_LABEL[x.type]||"")
+        + (x.userAnswer ? " · 내가 쓴 답: "+esc(x.userAnswer) : "")+'</span>'
+        + '<br>'+esc(x.word.ex)
+        + '<br><button class="speak-btn" onclick="speak(\''+esc(x.word.w).replace(/'/g,"\\'")+'\')">🔊 발음 듣기</button></div>';
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="detail">전부 맞혔어요! 🎉</div>';
+  }
+  return html + '</div>';
+}
+
+/* ---------- 각 모드 시작 ---------- */
+function startMeaningQuiz(){
+  var dir = segValue("meaning-dir") || "w2m";
+  var count = parseInt(segValue("meaning-count")||"20",10);
+  document.getElementById("meaning-setup").classList.add("hidden");
+  var area = document.getElementById("meaning-area");
+  area.classList.remove("hidden");
+  var qs = makeMeaningQuestions(count, dir);
+  runQuestions(area, qs, function(correct, wrongs){
+    area.innerHTML = resultHtml(correct, qs.length, wrongs)
+      + '<div class="mode-row"><button class="btn" onclick="startMeaningQuiz()">다시 풀기</button>'
+      + '<button class="btn secondary" onclick="backToSetup(\'meaning\')">설정으로</button></div>';
+  });
+}
+function startSpellingQuiz(){
+  var count = parseInt(segValue("spelling-count")||"20",10);
+  document.getElementById("spelling-setup").classList.add("hidden");
+  var area = document.getElementById("spelling-area");
+  area.classList.remove("hidden");
+  var qs = makeSpellingQuestions(count);
+  runQuestions(area, qs, function(correct, wrongs){
+    area.innerHTML = resultHtml(correct, qs.length, wrongs)
+      + '<div class="mode-row"><button class="btn" onclick="startSpellingQuiz()">다시 풀기</button>'
+      + '<button class="btn secondary" onclick="backToSetup(\'spelling\')">설정으로</button></div>';
+  });
+}
+function startTest(){
+  var count = parseInt(segValue("test-count")||"21",10);
+  document.getElementById("test-setup").classList.add("hidden");
+  var area = document.getElementById("test-area");
+  area.classList.remove("hidden");
+  var qs = makeTestQuestions(count);
+  runQuestions(area, qs, function(correct, wrongs){
+    area.innerHTML = resultHtml(correct, qs.length, wrongs)
+      + '<div class="mode-row"><button class="btn" onclick="startTest()">다시 테스트</button>'
+      + '<button class="btn secondary" onclick="showScreen(\'wrong\')">오답노트 보기</button></div>';
+  });
+}
+function backToSetup(name){
+  document.getElementById(name+"-area").classList.add("hidden");
+  document.getElementById(name+"-setup").classList.remove("hidden");
+}
+
+/* ---------- 오답노트 화면 ---------- */
+function renderWrong(){
+  var list = loadWrong();
+  document.getElementById("wrong-count").textContent = list.length ? "("+list.length+"개)" : "";
+  var body = document.getElementById("wrong-body");
+  if(!list.length){
+    body.innerHTML = '<div class="empty">아직 틀린 단어가 없어요.<br>퀴즈에서 틀린 단어가 여기에 모여요.</div>';
+    return;
+  }
+  var html = '<div class="mode-row"><button class="btn secondary" onclick="clearWrong()">전부 지우기</button></div>';
+  list.forEach(function(w){
+    html += '<div class="wrong-item"><b>'+esc(w.w)+'</b> '
+      + '<span style="color:#98a2b8;font-size:12.5px">'+esc(w.sec||"")+'</span><br>'
+      + esc(w.mean)
+      + (w.ex ? '<br><span style="color:#5a6478">'+esc(w.ex)+'</span>' : '')
+      + '<br><button class="speak-btn" onclick="speak(\''+esc(w.w).replace(/'/g,"\\'")+'\')">🔊 발음 듣기</button> '
+      + '<button class="speak-btn" onclick="removeWrong(\''+esc(w.w).replace(/'/g,"\\'")+'\'); renderWrong();">외웠어요</button>'
+      + '</div>';
+  });
+  body.innerHTML = html;
+}
+function clearWrong(){
+  if(confirm("오답노트를 전부 지울까요?")){ saveWrong([]); renderWrong(); }
+}
+
+renderFlash();
+</script>
+</body>
+</html>
